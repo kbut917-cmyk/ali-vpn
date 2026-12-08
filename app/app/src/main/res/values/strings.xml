@@ -47,4 +47,10 @@
     <string name="location_selected">%1$s selected. You can connect now.</string>
     <string name="location_unavailable">That location is not available yet.</string>
     <string name="custom_config">Custom config</string>
+    <string name="server_ready_ip">Ready — %1$s — tap to connect</string>
+    <string name="kill_switch_on">Kill switch: ON — auto-reconnect</string>
+    <string name="kill_switch_off">Kill switch: OFF</string>
+    <string name="kill_switch_enabled">Kill switch on. If the VPN drops, it will reconnect to the same IP.</string>
+    <string name="kill_switch_disabled">Kill switch off. The VPN will not reconnect by itself.</string>
+    <string name="reconnect_failed">VPN disconnected and could not reconnect. Tap CONNECT to try again.</string>
 </resources>

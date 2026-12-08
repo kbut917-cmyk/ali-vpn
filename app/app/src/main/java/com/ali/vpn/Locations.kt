@@ -79,6 +79,22 @@ object Locations {
         return true
     }
 
+    /** The endpoint host (IP) of a location's stored config, or null. */
+    fun endpointIp(context: Context, code: String): String? {
+        val text = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString("config_" + code, null) ?: return null
+        val config = ImportedConfig.parse(text).getOrNull() ?: return null
+        val ep = config.endpoint
+        return if (ep.startsWith("[")) ep.substringBefore("]:").removePrefix("[")
+        else ep.substringBefore(":")
+    }
+
+    /** The endpoint host (IP) of the currently active location, or null. */
+    fun activeEndpointIp(context: Context): String? {
+        val loc = getActiveLocation(context) ?: return null
+        return endpointIp(context, loc.code)
+    }
+
     /** Marks the active config as a manually pasted one (not a bundled location). */
     fun markManual(context: Context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()

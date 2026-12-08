@@ -40,6 +40,30 @@ class MainActivity : AppCompatActivity() {
     private val handler = Handler(Looper.getMainLooper())
     private var sessionStartMs: Long = 0L
     private var statsRunning = false
+    private var wantsConnection = false
+    private var reconnectAttempts = 0
+
+    /** Watches the tunnel while the user wants to stay connected; if it drops
+     * and the kill switch is on, reconnects to the same location/IP. */
+    private val reconnectRunnable = object : Runnable {
+        override fun run() {
+            if (!wantsConnection) return
+            if (!controller.isUp) {
+                if (isKillSwitchOn() && reconnectAttempts < 10) {
+                    reconnectAttempts++
+                    startTunnel(quiet = true)
+                } else {
+                    wantsConnection = false
+                    updateConnectionUi(connected = false)
+                    Toast.makeText(
+                        this@MainActivity, R.string.reconnect_failed, Toast.LENGTH_LONG
+                    ).show()
+                    return
+                }
+            }
+            handler.postDelayed(this, 5000)
+        }
+    }
 
     private val vpnPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -91,6 +115,10 @@ class MainActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.connectButton).setOnClickListener { onConnectClicked() }
         findViewById<View>(R.id.usRow).setOnClickListener { showLocationPicker() }
         findViewById<Button>(R.id.setupButton).setOnClickListener { showSetupDialog() }
+        findViewById<MaterialButton>(R.id.killSwitchButton).setOnClickListener {
+            setKillSwitchOn(!isKillSwitchOn())
+        }
+        updateKillSwitchButton()
 
         findViewById<TextView>(R.id.versionLine).text =
             getString(R.string.version_line, controller.backendVersion())
@@ -110,6 +138,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         handler.removeCallbacks(statsRunnable)
+        handler.removeCallbacks(reconnectRunnable)
         super.onDestroy()
     }
 
@@ -130,12 +159,16 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun startTunnel() {
+    private fun startTunnel(quiet: Boolean = false) {
         lifecycleScope.launch(Dispatchers.IO) {
             try {
                 controller.start()
                 withContext(Dispatchers.Main) {
                     sessionStartMs = SystemClock.elapsedRealtime()
+                    wantsConnection = true
+                    reconnectAttempts = 0
+                    handler.removeCallbacks(reconnectRunnable)
+                    handler.post(reconnectRunnable)
                     updateConnectionUi(connected = true)
                     if (!statsRunning) {
                         statsRunning = true
@@ -145,17 +178,21 @@ class MainActivity : AppCompatActivity() {
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
                     updateConnectionUi(connected = false)
-                    Toast.makeText(
-                        this@MainActivity,
-                        getString(R.string.connect_failed, e.message ?: "unknown"),
-                        Toast.LENGTH_LONG
-                    ).show()
+                    if (!quiet) {
+                        Toast.makeText(
+                            this@MainActivity,
+                            getString(R.string.connect_failed, e.message ?: "unknown"),
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
                 }
             }
         }
     }
 
     private fun stopTunnel() {
+        wantsConnection = false
+        handler.removeCallbacks(reconnectRunnable)
         lifecycleScope.launch(Dispatchers.IO) {
             controller.stop()
             withContext(Dispatchers.Main) {
@@ -212,12 +249,36 @@ class MainActivity : AppCompatActivity() {
         }
         val usStatus = findViewById<TextView>(R.id.usStatus)
         if (ServerStore.isConfigured(this)) {
-            usStatus.text = getString(R.string.server_ready)
+            val ip = Locations.activeEndpointIp(this)
+            usStatus.text = if (ip != null) getString(R.string.server_ready_ip, ip)
+            else getString(R.string.server_ready)
             usStatus.setTextColor(ContextCompat.getColor(this, R.color.teal))
         } else {
             usStatus.text = getString(R.string.server_not_configured)
             usStatus.setTextColor(ContextCompat.getColor(this, R.color.amber))
         }
+    }
+
+    /** Kill switch: ON means the VPN reconnects to the same IP if it drops. */
+    private fun isKillSwitchOn(): Boolean =
+        getSharedPreferences("ali_vpn_killswitch", Context.MODE_PRIVATE)
+            .getBoolean("enabled", true)
+
+    private fun setKillSwitchOn(on: Boolean) {
+        getSharedPreferences("ali_vpn_killswitch", Context.MODE_PRIVATE).edit()
+            .putBoolean("enabled", on).apply()
+        updateKillSwitchButton()
+        Toast.makeText(
+            this,
+            if (on) R.string.kill_switch_enabled else R.string.kill_switch_disabled,
+            Toast.LENGTH_SHORT
+        ).show()
+    }
+
+    private fun updateKillSwitchButton() {
+        findViewById<MaterialButton>(R.id.killSwitchButton).text =
+            if (isKillSwitchOn()) getString(R.string.kill_switch_on)
+            else getString(R.string.kill_switch_off)
     }
 
     /** Location picker: one row per pre-loaded free location, flag + name + server. */
@@ -227,7 +288,11 @@ class MainActivity : AppCompatActivity() {
             showSetupDialog()
             return
         }
-        val items = available.map { "${it.flag} ${it.name} — ${it.server}" }.toTypedArray()
+        val items = available.map {
+            val ip = Locations.endpointIp(this, it.code)
+            if (ip != null) "${it.flag} ${it.name} — ${it.server} — $ip"
+            else "${it.flag} ${it.name} — ${it.server}"
+        }.toTypedArray()
         val activeCode = Locations.getActiveLocation(this)?.code
         val checked = available.indexOfFirst { it.code == activeCode }.coerceAtLeast(0)
         AlertDialog.Builder(this)

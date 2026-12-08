@@ -339,6 +339,16 @@
             android:text="@string/server_setup_title"
             android:textColor="@color/teal" />
 
+        <!-- Kill switch -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/killSwitchButton"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/kill_switch_on"
+            android:textColor="@color/teal" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

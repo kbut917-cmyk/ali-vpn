@@ -26,6 +26,8 @@ import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.net.HttpURLConnection
+import java.net.URL
 
 /**
  * Ali VPN — single-screen private VPN client (English UI, Surfshark style).
@@ -42,6 +44,8 @@ class MainActivity : AppCompatActivity() {
     private var statsRunning = false
     private var wantsConnection = false
     private var reconnectAttempts = 0
+    /** Live public (exit) IP as seen by websites — fetched through the tunnel. */
+    private var publicIp: String? = null
 
     /** Watches the tunnel while the user wants to stay connected; if it drops
      * and the kill switch is on, reconnects to the same location/IP. */
@@ -140,9 +144,12 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         updateServerListUi()
-        if (controller.isUp && !statsRunning) {
-            statsRunning = true
-            handler.post(statsRunnable)
+        if (controller.isUp) {
+            if (publicIp == null) fetchPublicIp()
+            if (!statsRunning) {
+                statsRunning = true
+                handler.post(statsRunnable)
+            }
         }
     }
 
@@ -180,6 +187,7 @@ class MainActivity : AppCompatActivity() {
                     handler.removeCallbacks(reconnectRunnable)
                     handler.post(reconnectRunnable)
                     updateConnectionUi(connected = true)
+                    fetchPublicIp()
                     if (!statsRunning) {
                         statsRunning = true
                         handler.post(statsRunnable)
@@ -202,6 +210,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun stopTunnel() {
         wantsConnection = false
+        publicIp = null
         handler.removeCallbacks(reconnectRunnable)
         lifecycleScope.launch(Dispatchers.IO) {
             controller.stop()
@@ -228,7 +237,12 @@ class MainActivity : AppCompatActivity() {
             pill.setBackgroundColor(teal)
             pill.setTextColor(ContextCompat.getColor(this, R.color.navy_bg))
             statusLine.text = getString(R.string.protected_line)
-            ipLine.text = getString(R.string.ip_protected, tunnelAddress())
+            // Show the live public IP (the one Google/websites see). Falls back
+            // to the server endpoint IP until the live check returns.
+            ipLine.text = getString(
+                R.string.ip_connected,
+                publicIp ?: Locations.activeEndpointIp(this) ?: tunnelAddress()
+            )
         } else {
             button.text = getString(R.string.connect)
             button.setBackgroundColor(teal)
@@ -259,7 +273,10 @@ class MainActivity : AppCompatActivity() {
         }
         val usStatus = findViewById<TextView>(R.id.usStatus)
         if (ServerStore.isConfigured(this)) {
-            val ip = Locations.activeEndpointIp(this)
+            // When connected, show the live public IP (the one Google sees) so
+            // the app and Google always show the same IP. Otherwise the server IP.
+            val ip = if (controller.isUp) publicIp ?: Locations.activeEndpointIp(this)
+            else Locations.activeEndpointIp(this)
             usStatus.text = if (ip != null) getString(R.string.server_ready_ip, ip)
             else getString(R.string.server_ready)
             usStatus.setTextColor(ContextCompat.getColor(this, R.color.teal))
@@ -364,6 +381,38 @@ class MainActivity : AppCompatActivity() {
     private fun tunnelAddress(): String {
         return ImportedConfig.load(this)?.address
             ?.substringBefore(",")?.trim()?.substringBefore("/") ?: "10.8.0.2"
+    }
+
+    /**
+     * Fetches the live public (exit) IP through the tunnel, i.e. the exact IP
+     * Google and websites see. The server endpoint IP in the config is the IP
+     * the app connects TO; the exit IP is what the server sends traffic out
+     * FROM, and those two can differ (e.g. endpoint .110, exit .114). Showing
+     * the live exit IP keeps the app and Google on the same number.
+     */
+    private fun fetchPublicIp() {
+        lifecycleScope.launch(Dispatchers.IO) {
+            val ip = try {
+                val conn = URL("https://api.ipify.org").openConnection() as HttpURLConnection
+                conn.connectTimeout = 8000
+                conn.readTimeout = 8000
+                conn.requestMethod = "GET"
+                val text = conn.inputStream.bufferedReader().use { it.readText() }.trim()
+                conn.disconnect()
+                if (text.isNotEmpty() && text.all { it.isDigit() || it == '.' || it == ':' }) text else null
+            } catch (e: Exception) {
+                null
+            }
+            if (ip != null && ip != publicIp) {
+                publicIp = ip
+                withContext(Dispatchers.Main) {
+                    if (controller.isUp) {
+                        updateConnectionUi(connected = true)
+                        updateServerListUi()
+                    }
+                }
+            }
+        }
     }
 
     private fun updateStats() {

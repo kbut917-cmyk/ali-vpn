@@ -9,6 +9,7 @@
     <string name="protected_line">You are protected</string>
     <string name="unprotected_line">You are unprotected</string>
     <string name="ip_protected">Your IP: hidden (tunnel %1$s)</string>
+    <string name="ip_connected">Your IP: %1$s</string>
     <string name="ip_visible">Your IP: visible — not protected</string>
     <string name="download">Download</string>
     <string name="upload">Upload</string>

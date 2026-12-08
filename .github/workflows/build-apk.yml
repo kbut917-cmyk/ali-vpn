@@ -80,23 +80,23 @@ jobs:
       - name: Sign APK with consistent Ali VPN key
         # The APK is built UNSIGNED (debug signingConfig = null), so
         # apksigner applies one clean signature with the Ali VPN key.
+        # NOTE: an unsigned debug build is named app-debug-unsigned.apk.
         # Expected SHA-256 cert fingerprint:
         # F2:40:8E:A6:F1:A6:EC:0B:2E:1C:A7:A4:AD:80:F0:D9:18:E4:3D:85:5C:5A:0C:EA:B7:0B:72:04:1E:4E:FA:A0
         run: |
           APKSIGNER=/usr/local/lib/android/sdk/build-tools/36.0.0/apksigner
+          UNSIGNED=app/app/build/outputs/apk/debug/app-debug-unsigned.apk
           APK=app/app/build/outputs/apk/debug/app-debug.apk
-          SIGNED=app/app/build/outputs/apk/debug/app-debug-signed.apk
           "$APKSIGNER" sign --ks app/app/ali-vpn-release.p12 \
             --ks-pass "pass:${{ secrets.ALI_VPN_STORE_PASS }}" \
             --ks-key-alias "${{ secrets.ALI_VPN_KEY_ALIAS }}" \
             --key-pass "pass:${{ secrets.ALI_VPN_KEY_PASS }}" \
-            --out "$SIGNED" "$APK"
-          "$APKSIGNER" verify --print-certs "$SIGNED" | tee /tmp/verify.txt
+            --out "$APK" "$UNSIGNED"
+          "$APKSIGNER" verify --print-certs "$APK" | tee /tmp/verify.txt
           grep -qi "f2408ea6f1a6ec0b2e1ca7a4ad80f0d918e43d855c5a0ceab70b72041e4efaa0" /tmp/verify.txt || { echo "ERROR: APK not signed with Ali VPN key"; exit 1; }
-          mv "$SIGNED" "$APK"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ali-vpn-v13
+          name: ali-vpn-v14
           path: app/app/build/outputs/apk/debug/app-debug.apk

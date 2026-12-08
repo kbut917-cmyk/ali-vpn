@@ -175,7 +175,7 @@ class MainActivity : AppCompatActivity() {
             pill.setBackgroundColor(teal)
             pill.setTextColor(ContextCompat.getColor(this, R.color.navy_bg))
             statusLine.text = getString(R.string.protected_line)
-            ipLine.text = getString(R.string.ip_protected)
+            ipLine.text = getString(R.string.ip_protected, tunnelAddress())
         } else {
             button.text = getString(R.string.connect)
             button.setBackgroundColor(teal)
@@ -199,6 +199,12 @@ class MainActivity : AppCompatActivity() {
             usStatus.text = getString(R.string.server_not_configured)
             usStatus.setTextColor(ContextCompat.getColor(this, R.color.amber))
         }
+    }
+
+    /** Tunnel address shown while connected: the imported config's address, or the default. */
+    private fun tunnelAddress(): String {
+        return ImportedConfig.load(this)?.address
+            ?.substringBefore(",")?.trim()?.substringBefore("/") ?: "10.8.0.2"
     }
 
     private fun updateStats() {
@@ -276,12 +282,79 @@ class MainActivity : AppCompatActivity() {
             textSize = 13f
         }
 
+        // Import a standard WireGuard config: multi-line paste field + Save.
+        val importLabel = TextView(this).apply {
+            text = getString(R.string.import_label)
+            setTextColor(ContextCompat.getColor(context, R.color.text_muted))
+            textSize = 13f
+            setPadding(0, 32, 0, 0)
+        }
+        val configInput = EditText(this).apply {
+            hint = getString(R.string.import_hint)
+            inputType = InputType.TYPE_CLASS_TEXT or
+                InputType.TYPE_TEXT_FLAG_MULTI_LINE or
+                InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            setLines(8)
+            minLines = 8
+            gravity = android.view.Gravity.TOP
+            typeface = android.graphics.Typeface.MONOSPACE
+            setText(ImportedConfig.load(this@MainActivity)?.toConfigText() ?: "")
+            setTextColor(ContextCompat.getColor(context, R.color.white))
+            setHintTextColor(ContextCompat.getColor(context, R.color.text_muted))
+        }
+        val importNote = TextView(this).apply {
+            text = getString(R.string.import_note)
+            setTextColor(ContextCompat.getColor(context, R.color.text_muted))
+            textSize = 13f
+        }
+        val saveConfigButton = Button(this).apply {
+            text = getString(R.string.save_imported_config)
+            setOnClickListener {
+                val result = ImportedConfig.parse(configInput.text.toString())
+                result.onSuccess { config ->
+                    ImportedConfig.save(this@MainActivity, config)
+                    updateServerListUi()
+                    Toast.makeText(
+                        context, R.string.imported_config_saved, Toast.LENGTH_SHORT
+                    ).show()
+                }.onFailure { error ->
+                    Toast.makeText(
+                        context,
+                        getString(R.string.imported_config_invalid, error.message ?: "unknown"),
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+        }
+        val removeConfigButton = Button(this).apply {
+            text = getString(R.string.remove_imported_config)
+            visibility = if (ImportedConfig.hasImported(this@MainActivity)) {
+                View.VISIBLE
+            } else {
+                View.GONE
+            }
+            setOnClickListener {
+                ImportedConfig.clear(this@MainActivity)
+                configInput.setText("")
+                it.visibility = View.GONE
+                updateServerListUi()
+                Toast.makeText(
+                    context, R.string.imported_config_removed, Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
         container.addView(pubKeyLabel)
         container.addView(pubKeyView)
         container.addView(copyButton)
         container.addView(endpointInput)
         container.addView(serverKeyInput)
         container.addView(note)
+        container.addView(importLabel)
+        container.addView(configInput)
+        container.addView(importNote)
+        container.addView(saveConfigButton)
+        container.addView(removeConfigButton)
 
         AlertDialog.Builder(this)
             .setTitle(R.string.server_setup_title)

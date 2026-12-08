@@ -26,8 +26,10 @@ object ServerStore {
             .apply()
     }
 
-    /** A server counts as configured only when it has a host:port endpoint and a full key. */
+    /** A server counts as configured when an imported WireGuard config exists,
+     * or when it has a host:port endpoint and a full key. */
     fun isConfigured(context: Context): Boolean {
+        if (ImportedConfig.hasImported(context)) return true
         val ep = getEndpoint(context)
         val key = getServerPublicKey(context)
         return ep.contains(":") &&

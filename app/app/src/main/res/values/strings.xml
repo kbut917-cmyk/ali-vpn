@@ -8,7 +8,7 @@
     <string name="unprotected_status">UNPROTECTED</string>
     <string name="protected_line">You are protected</string>
     <string name="unprotected_line">You are unprotected</string>
-    <string name="ip_protected">Your IP: hidden (tunnel 10.8.0.2)</string>
+    <string name="ip_protected">Your IP: hidden (tunnel %1$s)</string>
     <string name="ip_visible">Your IP: visible — not protected</string>
     <string name="download">Download</string>
     <string name="upload">Upload</string>
@@ -35,4 +35,12 @@
     <string name="cancel">Cancel</string>
     <string name="server_saved">Server saved. You can connect now.</string>
     <string name="server_incomplete">Saved, but the server is incomplete — check the IP and the public key.</string>
+    <string name="import_label">Or paste a WireGuard config (from your VPN provider):</string>
+    <string name="import_hint">[Interface]\nPrivateKey = …\nAddress = …\n[Peer]\nPublicKey = …\nEndpoint = …\nAllowedIPs = …</string>
+    <string name="import_note">Paste a standard WireGuard config here. It is saved only on this phone and, once saved, it is used for the tunnel instead of the fields above.</string>
+    <string name="save_imported_config">Save imported config</string>
+    <string name="remove_imported_config">Remove imported config</string>
+    <string name="imported_config_saved">WireGuard config saved. You can connect now.</string>
+    <string name="imported_config_removed">Imported config removed.</string>
+    <string name="imported_config_invalid">Config is not valid: %1$s</string>
 </resources>

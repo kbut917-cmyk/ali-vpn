@@ -32,6 +32,29 @@ class VpnController(context: Context) {
         }
 
     fun buildConfigText(): String {
+        // An imported WireGuard config (pasted by the user) takes priority:
+        // its own private key, address, DNS, server key, endpoint and
+        // AllowedIPs drive the tunnel.
+        val imported = ImportedConfig.load(appContext)
+        if (imported != null) {
+            val mtuLine = imported.mtu?.let { "MTU = $it" } ?: "MTU = 1280"
+            val keepaliveLine = imported.persistentKeepalive?.let {
+                "PersistentKeepalive = $it"
+            } ?: "PersistentKeepalive = 25"
+            return """
+                [Interface]
+                PrivateKey = ${imported.privateKey}
+                Address = ${imported.address}
+                DNS = ${imported.dns}
+                $mtuLine
+
+                [Peer]
+                PublicKey = ${imported.publicKey}
+                Endpoint = ${imported.endpoint}
+                AllowedIPs = ${imported.allowedIPs}
+                $keepaliveLine
+            """.trimIndent()
+        }
         val privateKey = ClientKeys.privateKey(appContext)
         val endpoint = ServerStore.getEndpoint(appContext)
         val serverKey = ServerStore.getServerPublicKey(appContext)

@@ -31,7 +31,7 @@ import java.io.StringReader
  * The WireGuard path (VpnController) is untouched; only one backend runs
  * at a time and MainActivity picks between them.
  */
-class OpenVpnController(context: Context) :
+open class OpenVpnController(context: Context) :
     VpnStatus.StateListener, VpnStatus.ByteCountListener {
 
     private val appContext = context.applicationContext
@@ -60,17 +60,34 @@ class OpenVpnController(context: Context) :
     var onStateChanged: ((ConnectionStatus) -> Unit)? = null
 
     /** True only once the tunnel is fully established. */
-    val isConnected: Boolean
+    open val isConnected: Boolean
         get() = lastLevel == ConnectionStatus.LEVEL_CONNECTED &&
             (startedUuid == null || lastProfileUuid == startedUuid)
 
     /** True while connecting or connected (any state except not-connected). */
-    val isActive: Boolean
+    open val isActive: Boolean
         get() = VpnStatus.isVPNActive()
 
     init {
         VpnStatus.addStateListener(this)
         VpnStatus.addByteCountListener(this)
+    }
+
+    companion object {
+        /**
+         * A controller that never touches VpnStatus (used when OpenVPN init
+         * fails at startup so the app still opens and WireGuard keeps
+         * working). All state reads report "not connected".
+         */
+        fun createDisabled(context: Context): OpenVpnController {
+            val c = object : OpenVpnController(context) {
+                override val isConnected: Boolean get() = false
+                override val isActive: Boolean get() = false
+            }
+            // Undo the listener registration the base init just did.
+            c.release()
+            return c
+        }
     }
 
     fun release() {

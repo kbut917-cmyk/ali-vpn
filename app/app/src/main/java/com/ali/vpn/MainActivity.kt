@@ -146,10 +146,18 @@ class MainActivity : AppCompatActivity() {
         ClientKeys.publicKey(this)
 
         // OpenVPN (VPN Gate) controller. Its state callback runs on a binder
-        // thread, so it is posted to the UI thread here.
-        ovpnController = OpenVpnController(this)
-        ovpnController.onStateChanged = { level ->
-            handler.post { onOpenVpnState(level) }
+        // thread, so it is posted to the UI thread here. If OpenVPN init
+        // fails for any reason, the app must still open (WireGuard keeps
+        // working) — so this is guarded and the controller is nullable.
+        try {
+            ovpnController = OpenVpnController(this)
+            ovpnController.onStateChanged = { level ->
+                handler.post { onOpenVpnState(level) }
+            }
+        } catch (e: Throwable) {
+            // OpenVPN unavailable; fall back to a no-op controller so the
+            // rest of the app (WireGuard) keeps working.
+            ovpnController = OpenVpnController.createDisabled(this)
         }
 
         // Pre-loaded free locations: load bundled configs, default to US.

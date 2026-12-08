@@ -40,14 +40,29 @@ public class ICSOpenVPNApplication extends Application {
 
         super.onCreate();
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-            createNotificationChannels();
-        mStatus = new StatusListener();
-        mStatus.init(getApplicationContext());
+        // Defensive: none of the OpenVPN setup below may crash the app on
+        // launch. If any of it fails, the app must still open (WireGuard
+        // keeps working); OpenVPN state updates just won't arrive.
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                createNotificationChannels();
+        } catch (Throwable ignored) {
+        }
+        try {
+            mStatus = new StatusListener();
+            mStatus.init(getApplicationContext());
+        } catch (Throwable ignored) {
+        }
 
-        createFirstLaunchSetting();
+        try {
+            createFirstLaunchSetting();
+        } catch (Throwable ignored) {
+        }
 
-        AppRestrictions.getInstance(this).checkRestrictions(this);
+        try {
+            AppRestrictions.getInstance(this).checkRestrictions(this);
+        } catch (Throwable ignored) {
+        }
     }
 
     private void createFirstLaunchSetting() {

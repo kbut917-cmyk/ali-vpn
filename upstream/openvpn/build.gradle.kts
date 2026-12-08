@@ -31,6 +31,10 @@ android {
         // OpenVPN 2.x only. VpnProfile.doUseOpenVPN3() returns false when
         // this is false, so the OpenVPN2 management thread is used.
         buildConfigField("boolean", "openvpn3", "false")
+        buildConfigField("String", "FLAVOR", "\"\"")
+        // No product flavors in this library build, so BuildConfig.FLAVOR
+        // is not generated; define it as empty so the two skeleton checks
+        // (NativeUtils, StatusListener) compile and evaluate to false.
         externalNativeBuild {
             cmake {
             }

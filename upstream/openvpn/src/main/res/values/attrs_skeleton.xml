@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<resources>
+    <!-- from skeleton flavor: allows sharing vector graphics with ui build -->
+    <attr name="colorControlNormal" format="color" />
+</resources>

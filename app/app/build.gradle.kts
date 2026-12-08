@@ -11,7 +11,7 @@ android {
         applicationId = "com.ali.vpn"
         minSdk = 26
         targetSdk = 36
-        versionCode = 7
+        versionCode = 8
         versionName = "1.0"
     }
 
@@ -39,6 +39,7 @@ kotlin {
 
 dependencies {
     implementation(project(":tunnel"))
+    implementation(project(":openvpn"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.appcompat)

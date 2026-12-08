@@ -21,7 +21,7 @@
     <string name="server_not_configured">Not configured — tap to set up</string>
     <string name="coming_soon">Coming soon</string>
     <string name="server_setup_title">Server setup</string>
-    <string name="footer_note">WireGuard protocol • Kill switch on • No logs • No ads</string>
+    <string name="footer_note">WireGuard + OpenVPN • Kill switch on • No logs • No ads</string>
     <string name="version_line">WireGuard backend %1$s</string>
     <string name="vpn_permission_denied">VPN permission denied. The VPN cannot start without it.</string>
     <string name="backend_error">VPN engine failed to start: %1$s</string>
@@ -45,6 +45,11 @@
     <string name="imported_config_removed">Imported config removed.</string>
     <string name="imported_config_invalid">Config is not valid: %1$s</string>
     <string name="location_picker_title">Choose location</string>
+    <string name="location_section_proton">PROTON — WIREGUARD</string>
+    <string name="location_section_vpngate">VPN GATE — OPENVPN (VOLUNTEER SERVERS)</string>
+    <string name="vpngate_volunteer">VPN Gate — volunteer</string>
+    <string name="connecting_status">CONNECTING…</string>
+    <string name="connecting_line">Connecting to %1$s…</string>
     <string name="location_selected">%1$s selected. You can connect now.</string>
     <string name="location_unavailable">That location is not available yet.</string>
     <string name="custom_config">Custom config</string>

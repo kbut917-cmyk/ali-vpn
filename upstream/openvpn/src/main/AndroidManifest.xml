@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Trimmed from the ics-openvpn main manifest (GPLv3). Only the VPN core
+  services are kept; the ics-openvpn UI activities, boot receiver and the
+  external AIDL API service are not used by Ali VPN.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application android:name=".core.ICSOpenVPNApplication">
+        <service
+            android:name=".core.OpenVPNService"
+            android:exported="true"
+            android:permission="android.permission.BIND_VPN_SERVICE"
+            android:foregroundServiceType="specialUse"
+            android:process=":openvpn">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="vpn" />
+        </service>
+
+        <service
+            android:name=".core.OpenVPNStatusService"
+            android:exported="false"
+            android:process=":openvpn" />
+
+        <service
+            android:name=".core.keepVPNAlive"
+            android:process=":openvpn"
+            android:exported="true"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <!-- Skeleton-flavor stubs (referenced by the library manifest). -->
+        <activity
+            android:name=".activities.NotImplemented"
+            android:exported="true"
+            tools:ignore="ExportedActivity" />
+
+        <activity-alias
+            android:name=".activities.LogWindow"
+            android:exported="true"
+            android:targetActivity=".activities.NotImplemented" />
+
+        <activity-alias
+            android:name=".activities.Req"
+            android:exported="true"
+            android:targetActivity=".activities.NotImplemented" />
+    </application>
+
+</manifest>

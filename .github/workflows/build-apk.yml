@@ -48,6 +48,16 @@ jobs:
           printf '%s' "${{ secrets.PROTON_WG_RO }}" > app/app/src/main/assets/wg_ro.conf
           printf '%s' "${{ secrets.PROTON_WG_SG }}" > app/app/src/main/assets/wg_sg.conf
           printf '%s' "${{ secrets.PROTON_WG_CH }}" > app/app/src/main/assets/wg_ch.conf
+          printf '%s' "${{ secrets.PROTON_WG_US2 }}" > app/app/src/main/assets/wg_us2.conf
+          printf '%s' "${{ secrets.PROTON_WG_CA2 }}" > app/app/src/main/assets/wg_ca2.conf
+          printf '%s' "${{ secrets.PROTON_WG_JP2 }}" > app/app/src/main/assets/wg_jp2.conf
+          printf '%s' "${{ secrets.PROTON_WG_MX2 }}" > app/app/src/main/assets/wg_mx2.conf
+          printf '%s' "${{ secrets.PROTON_WG_NL2 }}" > app/app/src/main/assets/wg_nl2.conf
+          printf '%s' "${{ secrets.PROTON_WG_NO2 }}" > app/app/src/main/assets/wg_no2.conf
+          printf '%s' "${{ secrets.PROTON_WG_PL2 }}" > app/app/src/main/assets/wg_pl2.conf
+          printf '%s' "${{ secrets.PROTON_WG_RO2 }}" > app/app/src/main/assets/wg_ro2.conf
+          printf '%s' "${{ secrets.PROTON_WG_SG2 }}" > app/app/src/main/assets/wg_sg2.conf
+          printf '%s' "${{ secrets.PROTON_WG_CH2 }}" > app/app/src/main/assets/wg_ch2.conf
 
       - name: Generate wrapper and build APK
         working-directory: app
@@ -58,5 +68,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ali-vpn-v6
+          name: ali-vpn-v7
           path: app/app/build/outputs/apk/debug/app-debug.apk

@@ -53,4 +53,8 @@
     <string name="kill_switch_enabled">Kill switch on. If the VPN drops, it will reconnect to the same IP.</string>
     <string name="kill_switch_disabled">Kill switch off. The VPN will not reconnect by itself.</string>
     <string name="reconnect_failed">VPN disconnected and could not reconnect. Tap CONNECT to try again.</string>
+    <string name="auto_connect_on">Auto-connect: ON — same IP on start</string>
+    <string name="auto_connect_off">Auto-connect: OFF</string>
+    <string name="auto_connect_enabled">Auto-connect on. The VPN will connect to the same IP when the app opens.</string>
+    <string name="auto_connect_disabled">Auto-connect off.</string>
 </resources>

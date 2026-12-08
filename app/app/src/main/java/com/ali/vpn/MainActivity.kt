@@ -119,12 +119,22 @@ class MainActivity : AppCompatActivity() {
             setKillSwitchOn(!isKillSwitchOn())
         }
         updateKillSwitchButton()
+        findViewById<MaterialButton>(R.id.autoConnectButton).setOnClickListener {
+            setAutoConnectOn(!isAutoConnectOn())
+        }
+        updateAutoConnectButton()
 
         findViewById<TextView>(R.id.versionLine).text =
             getString(R.string.version_line, controller.backendVersion())
 
         updateConnectionUi(connected = false)
         updateServerListUi()
+
+        // Auto-connect: if enabled and a location is set, connect to the same
+        // static IP as soon as the app opens (also after a phone restart).
+        if (isAutoConnectOn() && ServerStore.isConfigured(this) && !controller.isUp) {
+            handler.postDelayed({ autoConnectIfEnabled() }, 600)
+        }
     }
 
     override fun onResume() {
@@ -279,6 +289,43 @@ class MainActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.killSwitchButton).text =
             if (isKillSwitchOn()) getString(R.string.kill_switch_on)
             else getString(R.string.kill_switch_off)
+    }
+
+    /** Auto-connect: ON means the VPN connects to the same static IP by itself
+     *  whenever the app opens (including after the phone was off and on again). */
+    private fun isAutoConnectOn(): Boolean =
+        getSharedPreferences("ali_vpn_autoconnect", Context.MODE_PRIVATE)
+            .getBoolean("enabled", true)
+
+    private fun setAutoConnectOn(on: Boolean) {
+        getSharedPreferences("ali_vpn_autoconnect", Context.MODE_PRIVATE).edit()
+            .putBoolean("enabled", on).apply()
+        updateAutoConnectButton()
+        Toast.makeText(
+            this,
+            if (on) R.string.auto_connect_enabled else R.string.auto_connect_disabled,
+            Toast.LENGTH_SHORT
+        ).show()
+        if (on) autoConnectIfEnabled()
+    }
+
+    private fun updateAutoConnectButton() {
+        findViewById<MaterialButton>(R.id.autoConnectButton).text =
+            if (isAutoConnectOn()) getString(R.string.auto_connect_on)
+            else getString(R.string.auto_connect_off)
+    }
+
+    /** Connects to the last selected location (same static IP) if auto-connect
+     *  is on. Reuses the normal connect flow, including the VPN permission. */
+    private fun autoConnectIfEnabled() {
+        if (!isAutoConnectOn() || controller.isUp) return
+        if (!ServerStore.isConfigured(this)) return
+        val prepareIntent = VpnService.prepare(this)
+        if (prepareIntent != null) {
+            vpnPermissionLauncher.launch(prepareIntent)
+        } else {
+            startTunnel(quiet = true)
+        }
     }
 
     /** Location picker: one row per pre-loaded free location, flag + name + server. */

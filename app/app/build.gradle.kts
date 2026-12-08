@@ -11,7 +11,7 @@ android {
         applicationId = "com.ali.vpn"
         minSdk = 26
         targetSdk = 36
-        versionCode = 12
+        versionCode = 13
         versionName = "1.0"
     }
 
@@ -22,10 +22,11 @@ android {
 
     buildTypes {
         debug {
-            // Signing is done after the build by apksigner in the workflow
-            // (consistent Ali VPN key), so no signing config is needed here.
-            // This avoids Gradle-daemon env-var and path pitfalls that made
-            // v10/v11 fall back to the runner's auto-generated debug key.
+            // Build UNSIGNED here; the workflow signs with apksigner using
+            // the consistent Ali VPN key. (Signing inside Gradle kept
+            // falling back to the runner's debug key in v10/v11, and
+            // re-signing an already-signed APK left mixed signatures.)
+            signingConfig = null
         }
         release {
             isMinifyEnabled = false

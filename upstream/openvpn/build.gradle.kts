@@ -25,7 +25,9 @@ android {
 
     defaultConfig {
         minSdk = 26
-        targetSdk = 36
+        // NOTE: no targetSdk here — library modules do not have targetSdk in
+        // defaultConfig (only the app module sets it); it caused an
+        // "Unresolved reference 'targetSdk'" script compilation error.
         // OpenVPN 2.x only. VpnProfile.doUseOpenVPN3() returns false when
         // this is false, so the OpenVPN2 management thread is used.
         buildConfigField("boolean", "openvpn3", "false")

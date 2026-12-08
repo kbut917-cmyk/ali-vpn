@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ali VPN</string>
+    <string name="private_tagline">Private VPN — for Ali only</string>
+    <string name="connect">CONNECT</string>
+    <string name="disconnect">DISCONNECT</string>
+    <string name="protected_status">PROTECTED</string>
+    <string name="unprotected_status">UNPROTECTED</string>
+    <string name="protected_line">You are protected</string>
+    <string name="unprotected_line">You are unprotected</string>
+    <string name="ip_protected">Your IP: hidden (tunnel 10.8.0.2)</string>
+    <string name="ip_visible">Your IP: visible — not protected</string>
+    <string name="download">Download</string>
+    <string name="upload">Upload</string>
+    <string name="session_time">Session</string>
+    <string name="locations">LOCATIONS</string>
+    <string name="us_node">United States — New York</string>
+    <string name="pk_node">Pakistan — Home</string>
+    <string name="server_ready">Ready — tap to connect</string>
+    <string name="server_not_configured">Not configured — tap to set up</string>
+    <string name="coming_soon">Coming soon</string>
+    <string name="server_setup_title">Server setup</string>
+    <string name="footer_note">WireGuard protocol • Kill switch on • No logs • No ads</string>
+    <string name="version_line">WireGuard backend %1$s</string>
+    <string name="vpn_permission_denied">VPN permission denied. The VPN cannot start without it.</string>
+    <string name="backend_error">VPN engine failed to start: %1$s</string>
+    <string name="connect_failed">Could not connect: %1$s</string>
+    <string name="my_public_key">My public key (add this to the server config):</string>
+    <string name="copy_public_key">Copy public key</string>
+    <string name="copied">Copied</string>
+    <string name="server_ip_hint">Server IP and port, e.g. 203.0.113.10:51820</string>
+    <string name="server_key_hint">Server public key</string>
+    <string name="setup_note">The server is not set up yet. Follow the Oracle server setup guide, then paste the server IP and public key here.</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="server_saved">Server saved. You can connect now.</string>
+    <string name="server_incomplete">Saved, but the server is incomplete — check the IP and the public key.</string>
+</resources>

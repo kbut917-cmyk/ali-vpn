@@ -1,0 +1,48 @@
+name: Build Ali VPN APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Go 1.23
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install NDK and CMake
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+          yes | sdkmanager --licenses
+
+      - name: Set up Gradle 9.1.0
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '9.1.0'
+
+      - name: Generate wrapper and build APK
+        working-directory: app
+        run: |
+          gradle wrapper --gradle-version 9.1.0
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ali-vpn-v1
+          path: app/app/build/outputs/apk/debug/app-debug.apk

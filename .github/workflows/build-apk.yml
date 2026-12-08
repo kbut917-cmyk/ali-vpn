@@ -60,9 +60,12 @@ jobs:
           printf '%s' "${{ secrets.PROTON_WG_CH2 }}" > app/app/src/main/assets/wg_ch2.conf
 
       - name: Restore consistent signing keystore
+        # NOTE: the app module lives at app/app/, so the keystore must go
+        # there — build.gradle.kts resolves file("ali-vpn-release.p12")
+        # relative to the app module dir, not the repo root.
         run: |
-          printf '%s' "${{ secrets.ALI_VPN_KEYSTORE }}" | base64 -d > app/ali-vpn-release.p12
-          ls -la app/ali-vpn-release.p12
+          printf '%s' "${{ secrets.ALI_VPN_KEYSTORE }}" | base64 -d > app/app/ali-vpn-release.p12
+          ls -la app/app/ali-vpn-release.p12
 
       - name: Generate wrapper and build APK
         working-directory: app
@@ -77,5 +80,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ali-vpn-v10
+          name: ali-vpn-v11
           path: app/app/build/outputs/apk/debug/app-debug.apk

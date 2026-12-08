@@ -59,8 +59,17 @@ jobs:
           printf '%s' "${{ secrets.PROTON_WG_SG2 }}" > app/app/src/main/assets/wg_sg2.conf
           printf '%s' "${{ secrets.PROTON_WG_CH2 }}" > app/app/src/main/assets/wg_ch2.conf
 
+      - name: Restore consistent signing keystore
+        run: |
+          printf '%s' "${{ secrets.ALI_VPN_KEYSTORE }}" | base64 -d > app/ali-vpn-release.p12
+          ls -la app/ali-vpn-release.p12
+
       - name: Generate wrapper and build APK
         working-directory: app
+        env:
+          ALI_VPN_STORE_PASS: ${{ secrets.ALI_VPN_STORE_PASS }}
+          ALI_VPN_KEY_ALIAS: ${{ secrets.ALI_VPN_KEY_ALIAS }}
+          ALI_VPN_KEY_PASS: ${{ secrets.ALI_VPN_KEY_PASS }}
         run: |
           gradle wrapper --gradle-version 9.3.1
           ./gradlew assembleDebug
@@ -68,5 +77,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ali-vpn-v9
+          name: ali-vpn-v10
           path: app/app/build/outputs/apk/debug/app-debug.apk

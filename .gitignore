@@ -8,3 +8,5 @@ build/
 # Bundled WireGuard configs are injected at build time from GitHub secrets.
 # They must never be committed.
 app/app/src/main/assets/wg_*.conf
+ali-vpn-release.p12
+.keystore-pass.txt

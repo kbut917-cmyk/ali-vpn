@@ -35,6 +35,20 @@ jobs:
         with:
           gradle-version: '9.3.1'
 
+      - name: Add bundled location configs
+        run: |
+          mkdir -p app/src/main/assets
+          printf '%s' "${{ secrets.PROTON_WG_US }}" > app/src/main/assets/wg_us.conf
+          printf '%s' "${{ secrets.PROTON_WG_CA }}" > app/src/main/assets/wg_ca.conf
+          printf '%s' "${{ secrets.PROTON_WG_JP }}" > app/src/main/assets/wg_jp.conf
+          printf '%s' "${{ secrets.PROTON_WG_MX }}" > app/src/main/assets/wg_mx.conf
+          printf '%s' "${{ secrets.PROTON_WG_NL }}" > app/src/main/assets/wg_nl.conf
+          printf '%s' "${{ secrets.PROTON_WG_NO }}" > app/src/main/assets/wg_no.conf
+          printf '%s' "${{ secrets.PROTON_WG_PL }}" > app/src/main/assets/wg_pl.conf
+          printf '%s' "${{ secrets.PROTON_WG_RO }}" > app/src/main/assets/wg_ro.conf
+          printf '%s' "${{ secrets.PROTON_WG_SG }}" > app/src/main/assets/wg_sg.conf
+          printf '%s' "${{ secrets.PROTON_WG_CH }}" > app/src/main/assets/wg_ch.conf
+
       - name: Generate wrapper and build APK
         working-directory: app
         run: |
@@ -44,5 +58,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ali-vpn-v2
+          name: ali-vpn-v3
           path: app/app/build/outputs/apk/debug/app-debug.apk

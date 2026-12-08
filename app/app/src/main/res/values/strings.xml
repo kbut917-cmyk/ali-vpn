@@ -43,4 +43,8 @@
     <string name="imported_config_saved">WireGuard config saved. You can connect now.</string>
     <string name="imported_config_removed">Imported config removed.</string>
     <string name="imported_config_invalid">Config is not valid: %1$s</string>
+    <string name="location_picker_title">Choose location</string>
+    <string name="location_selected">%1$s selected. You can connect now.</string>
+    <string name="location_unavailable">That location is not available yet.</string>
+    <string name="custom_config">Custom config</string>
 </resources>

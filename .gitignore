@@ -5,3 +5,6 @@ build/
 *.apk
 *.aab
 .DS_Store
+# Bundled WireGuard configs are injected at build time from GitHub secrets.
+# They must never be committed.
+app/src/main/assets/wg_*.conf

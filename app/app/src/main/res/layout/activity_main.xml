@@ -227,13 +227,14 @@
                     android:padding="12dp">
 
                     <TextView
+                        android:id="@+id/usFlag"
                         android:layout_width="44dp"
                         android:layout_height="44dp"
                         android:background="@drawable/flag_circle"
                         android:gravity="center"
                         android:text="US"
                         android:textColor="@color/white"
-                        android:textSize="15sp"
+                        android:textSize="20sp"
                         android:textStyle="bold" />
 
                     <LinearLayout
@@ -244,6 +245,7 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/usName"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/us_node"

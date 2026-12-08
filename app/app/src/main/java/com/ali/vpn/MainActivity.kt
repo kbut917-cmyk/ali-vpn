@@ -82,8 +82,14 @@ class MainActivity : AppCompatActivity() {
         // Generate the client key pair on first launch (private storage only).
         ClientKeys.publicKey(this)
 
+        // Pre-loaded free locations: load bundled configs, default to US.
+        Locations.ensureLoaded(this)
+        if (!ImportedConfig.hasImported(this) && Locations.hasAny(this)) {
+            Locations.select(this, "us")
+        }
+
         findViewById<MaterialButton>(R.id.connectButton).setOnClickListener { onConnectClicked() }
-        findViewById<View>(R.id.usRow).setOnClickListener { showSetupDialog() }
+        findViewById<View>(R.id.usRow).setOnClickListener { showLocationPicker() }
         findViewById<Button>(R.id.setupButton).setOnClickListener { showSetupDialog() }
 
         findViewById<TextView>(R.id.versionLine).text =
@@ -191,6 +197,19 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateServerListUi() {
+        val active = Locations.getActiveLocation(this)
+        val flagView = findViewById<TextView>(R.id.usFlag)
+        val nameView = findViewById<TextView>(R.id.usName)
+        if (active != null) {
+            flagView.text = active.flag
+            nameView.text = "${active.name} — ${active.server}"
+        } else if (ImportedConfig.hasImported(this)) {
+            flagView.text = "✦"
+            nameView.text = getString(R.string.custom_config)
+        } else {
+            flagView.text = "US"
+            nameView.text = getString(R.string.us_node)
+        }
         val usStatus = findViewById<TextView>(R.id.usStatus)
         if (ServerStore.isConfigured(this)) {
             usStatus.text = getString(R.string.server_ready)
@@ -199,6 +218,34 @@ class MainActivity : AppCompatActivity() {
             usStatus.text = getString(R.string.server_not_configured)
             usStatus.setTextColor(ContextCompat.getColor(this, R.color.amber))
         }
+    }
+
+    /** Location picker: one row per pre-loaded free location, flag + name + server. */
+    private fun showLocationPicker() {
+        val available = Locations.available(this)
+        if (available.isEmpty()) {
+            showSetupDialog()
+            return
+        }
+        val items = available.map { "${it.flag} ${it.name} — ${it.server}" }.toTypedArray()
+        val activeCode = Locations.getActiveLocation(this)?.code
+        val checked = available.indexOfFirst { it.code == activeCode }.coerceAtLeast(0)
+        AlertDialog.Builder(this)
+            .setTitle(R.string.location_picker_title)
+            .setSingleChoiceItems(items, checked) { dialog, which ->
+                val loc = available[which]
+                if (Locations.select(this, loc.code)) {
+                    updateServerListUi()
+                    Toast.makeText(
+                        this, getString(R.string.location_selected, loc.name), Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    Toast.makeText(this, R.string.location_unavailable, Toast.LENGTH_LONG).show()
+                }
+                dialog.dismiss()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     /** Tunnel address shown while connected: the imported config's address, or the default. */
@@ -313,6 +360,7 @@ class MainActivity : AppCompatActivity() {
                 val result = ImportedConfig.parse(configInput.text.toString())
                 result.onSuccess { config ->
                     ImportedConfig.save(this@MainActivity, config)
+                    Locations.markManual(this@MainActivity)
                     updateServerListUi()
                     Toast.makeText(
                         context, R.string.imported_config_saved, Toast.LENGTH_SHORT
@@ -335,6 +383,7 @@ class MainActivity : AppCompatActivity() {
             }
             setOnClickListener {
                 ImportedConfig.clear(this@MainActivity)
+                Locations.clearActive(this@MainActivity)
                 configInput.setText("")
                 it.visibility = View.GONE
                 updateServerListUi()

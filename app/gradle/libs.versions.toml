@@ -1,6 +1,6 @@
 [versions]
 agp = "9.1.0"
-kotlin = "2.1.0"
+kotlin = "2.2.20"
 
 [libraries]
 androidx-activity-ktx = "androidx.activity:activity-ktx:1.9.3"

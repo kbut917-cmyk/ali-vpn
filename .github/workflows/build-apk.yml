@@ -58,6 +58,26 @@ jobs:
           printf '%s' "${{ secrets.PROTON_WG_RO2 }}" > app/app/src/main/assets/wg_ro2.conf
           printf '%s' "${{ secrets.PROTON_WG_SG2 }}" > app/app/src/main/assets/wg_sg2.conf
           printf '%s' "${{ secrets.PROTON_WG_CH2 }}" > app/app/src/main/assets/wg_ch2.conf
+          printf '%s' "${{ secrets.PROTON_WG_US3 }}" > app/app/src/main/assets/wg_us3.conf
+          printf '%s' "${{ secrets.PROTON_WG_US4 }}" > app/app/src/main/assets/wg_us4.conf
+          printf '%s' "${{ secrets.PROTON_WG_CA3 }}" > app/app/src/main/assets/wg_ca3.conf
+          printf '%s' "${{ secrets.PROTON_WG_CA4 }}" > app/app/src/main/assets/wg_ca4.conf
+          printf '%s' "${{ secrets.PROTON_WG_JP3 }}" > app/app/src/main/assets/wg_jp3.conf
+          printf '%s' "${{ secrets.PROTON_WG_JP4 }}" > app/app/src/main/assets/wg_jp4.conf
+          printf '%s' "${{ secrets.PROTON_WG_MX3 }}" > app/app/src/main/assets/wg_mx3.conf
+          printf '%s' "${{ secrets.PROTON_WG_MX4 }}" > app/app/src/main/assets/wg_mx4.conf
+          printf '%s' "${{ secrets.PROTON_WG_NL3 }}" > app/app/src/main/assets/wg_nl3.conf
+          printf '%s' "${{ secrets.PROTON_WG_NL4 }}" > app/app/src/main/assets/wg_nl4.conf
+          printf '%s' "${{ secrets.PROTON_WG_NO3 }}" > app/app/src/main/assets/wg_no3.conf
+          printf '%s' "${{ secrets.PROTON_WG_NO4 }}" > app/app/src/main/assets/wg_no4.conf
+          printf '%s' "${{ secrets.PROTON_WG_PL3 }}" > app/app/src/main/assets/wg_pl3.conf
+          printf '%s' "${{ secrets.PROTON_WG_PL4 }}" > app/app/src/main/assets/wg_pl4.conf
+          printf '%s' "${{ secrets.PROTON_WG_RO3 }}" > app/app/src/main/assets/wg_ro3.conf
+          printf '%s' "${{ secrets.PROTON_WG_RO4 }}" > app/app/src/main/assets/wg_ro4.conf
+          printf '%s' "${{ secrets.PROTON_WG_SG3 }}" > app/app/src/main/assets/wg_sg3.conf
+          printf '%s' "${{ secrets.PROTON_WG_SG4 }}" > app/app/src/main/assets/wg_sg4.conf
+          printf '%s' "${{ secrets.PROTON_WG_CH3 }}" > app/app/src/main/assets/wg_ch3.conf
+          printf '%s' "${{ secrets.PROTON_WG_CH4 }}" > app/app/src/main/assets/wg_ch4.conf
 
       - name: Restore consistent signing keystore
         # NOTE: the app module lives at app/app/, so the keystore must go

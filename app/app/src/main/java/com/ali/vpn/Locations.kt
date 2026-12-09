@@ -32,7 +32,27 @@ object Locations {
         VpnLocation("pl2", "Poland 2", "\uD83C\uDDF5\uD83C\uDDF1", "PL-FREE#17", "wg_pl2.conf"),
         VpnLocation("ro2", "Romania 2", "\uD83C\uDDF7\uD83C\uDDF4", "RO-FREE#28", "wg_ro2.conf"),
         VpnLocation("sg2", "Singapore 2", "\uD83C\uDDF8\uD83C\uDDEC", "SG-FREE#15", "wg_sg2.conf"),
-        VpnLocation("ch2", "Switzerland 2", "\uD83C\uDDE8\uD83C\uDDED", "CH-FREE#4", "wg_ch2.conf")
+        VpnLocation("ch2", "Switzerland 2", "\uD83C\uDDE8\uD83C\uDDED", "CH-FREE#4", "wg_ch2.conf",
+        VpnLocation("us3", "United States 3", "\uD83C\uDDFA\uD83C\uDDF8", "US-FREE#1", "wg_us3.conf"),
+        VpnLocation("us4", "United States 4", "\uD83C\uDDFA\uD83C\uDDF8", "US-FREE#2", "wg_us4.conf"),
+        VpnLocation("ca3", "Canada 3", "\uD83C\uDDE8\uD83C\uDDE6", "CA-FREE#31", "wg_ca3.conf"),
+        VpnLocation("ca4", "Canada 4", "\uD83C\uDDE8\uD83C\uDDE6", "CA-FREE#32", "wg_ca4.conf"),
+        VpnLocation("jp3", "Japan 3", "\uD83C\uDDEF\uD83C\uDDF5", "JP-FREE#27", "wg_jp3.conf"),
+        VpnLocation("jp4", "Japan 4", "\uD83C\uDDEF\uD83C\uDDF5", "JP-FREE#28", "wg_jp4.conf"),
+        VpnLocation("mx3", "Mexico 3", "\uD83C\uDDF2\uD83C\uDDFD", "MX-FREE#4", "wg_mx3.conf"),
+        VpnLocation("mx4", "Mexico 4", "\uD83C\uDDF2\uD83C\uDDFD", "MX-FREE#15", "wg_mx4.conf"),
+        VpnLocation("nl3", "Netherlands 3", "\uD83C\uDDF3\uD83C\uDDF1", "NL-FREE#149", "wg_nl3.conf"),
+        VpnLocation("nl4", "Netherlands 4", "\uD83C\uDDF3\uD83C\uDDF1", "NL-FREE#160", "wg_nl4.conf"),
+        VpnLocation("no3", "Norway 3", "\uD83C\uDDF3\uD83C\uDDF4", "NO-FREE#7", "wg_no3.conf"),
+        VpnLocation("no4", "Norway 4", "\uD83C\uDDF3\uD83C\uDDF4", "NO-FREE#1", "wg_no4.conf"),
+        VpnLocation("pl3", "Poland 3", "\uD83C\uDDF5\uD83C\uDDF1", "PL-FREE#1", "wg_pl3.conf"),
+        VpnLocation("pl4", "Poland 4", "\uD83C\uDDF5\uD83C\uDDF1", "PL-FREE#5", "wg_pl4.conf"),
+        VpnLocation("ro3", "Romania 3", "\uD83C\uDDF7\uD83C\uDDF4", "RO-FREE#27", "wg_ro3.conf"),
+        VpnLocation("ro4", "Romania 4", "\uD83C\uDDF7\uD83C\uDDF4", "RO-FREE#1", "wg_ro4.conf"),
+        VpnLocation("sg3", "Singapore 3", "\uD83C\uDDF8\uD83C\uDDEC", "SG-FREE#34", "wg_sg3.conf"),
+        VpnLocation("sg4", "Singapore 4", "\uD83C\uDDF8\uD83C\uDDEC", "SG-FREE#4", "wg_sg4.conf"),
+        VpnLocation("ch3", "Switzerland 3", "\uD83C\uDDE8\uD83C\uDDED", "CH-FREE#8", "wg_ch3.conf"),,
+        VpnLocation("ch4", "Switzerland 4", "\uD83C\uDDE8\uD83C\uDDED", "CH-FREE#1", "wg_ch4.conf")
     )
 
     private const val PREFS = "ali_vpn_locations"

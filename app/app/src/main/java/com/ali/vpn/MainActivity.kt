@@ -54,6 +54,7 @@ class MainActivity : AppCompatActivity() {
     private var reconnectAttempts = 0
     /** Live public (exit) IP as seen by websites — fetched through the tunnel. */
     private var publicIp: String? = null
+    private var lastIpFetchMs: Long = 0L
     /** When the last OpenVPN connect attempt started (handshake grace period). */
     private var ovpnConnectStartedAt: Long = 0L
 
@@ -718,6 +719,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateStats() {
+        // Keep retrying the live exit-IP check until it succeeds. The
+        // first fetch at connect time can fail while the tunnel is
+        // still coming up; without a retry the "Your IP" line stays
+        // stuck on the server IP instead of the IP websites see.
+        if (publicIp == null &&
+            SystemClock.elapsedRealtime() - lastIpFetchMs > 15000) {
+            lastIpFetchMs = SystemClock.elapsedRealtime()
+            fetchPublicIp()
+        }
         if (activeBackend() == "openvpn") {
             findViewById<TextView>(R.id.statDown).text = formatBytes(ovpnController.bytesIn)
             findViewById<TextView>(R.id.statUp).text = formatBytes(ovpnController.bytesOut)

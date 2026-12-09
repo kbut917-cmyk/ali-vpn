@@ -111,17 +111,24 @@ open class OpenVpnController(context: Context) :
     }
 
     override fun updateState(
-        state: String,
-        logmessage: String,
+        state: String?,
+        logmessage: String?,
         localizedResId: Int,
-        level: ConnectionStatus,
-        intent: Intent
+        level: ConnectionStatus?,
+        intent: Intent?
     ) {
-        lastLevel = level
-        onStateChanged?.invoke(level)
+        // The Java core passes nulls here: the initial callback carries
+        // mLastIntent == null, and setConnectedVPNProfile passes null
+        // when no VPN has ever connected. Both params must be nullable
+        // or Kotlin's null-check throws on the binder thread and kills
+        // the whole app ~1s after launch.
+        if (level != null) {
+            lastLevel = level
+            onStateChanged?.invoke(level)
+        }
     }
 
-    override fun setConnectedVPN(uuid: String) {
+    override fun setConnectedVPN(uuid: String?) {
         lastProfileUuid = uuid
     }
 

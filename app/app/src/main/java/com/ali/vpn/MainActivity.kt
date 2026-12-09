@@ -197,13 +197,13 @@ class MainActivity : AppCompatActivity() {
         updateConnectionUi(connected = false)
         updateServerListUi()
 
-        // Auto-connect: if enabled and a location is set, connect to the same
-        // static IP as soon as the app opens (also after a phone restart).
-        // Only when the VPN permission is ALREADY granted: if permission is
-        // still needed, the system dialog must wait for the user to tap
-        // CONNECT — never pop it up unprompted right after launch, and never
-        // start the tunnel blindly before the user asked for it.
-        if (isAutoConnectOn() && isAnyBackendConfigured() && !isAnyUp()
+        // Auto-connect ONLY if this phone has connected successfully
+        // before AND the VPN permission is already granted. A fresh
+        // install must NEVER start the tunnel by itself at launch:
+        // the user taps CONNECT first, proves the tunnel works on
+        // this phone, and only then does auto-connect arm itself.
+        if (isAutoConnectOn() && hasConnectedBefore()
+            && isAnyBackendConfigured() && !isAnyUp()
             && VpnService.prepare(this) == null) {
             handler.postDelayed({ autoConnectIfEnabled() }, 600)
         }
@@ -257,6 +257,7 @@ class MainActivity : AppCompatActivity() {
                     sessionStartMs = SystemClock.elapsedRealtime()
                     wantsConnection = true
                     reconnectAttempts = 0
+                    markConnectedBefore()
                     handler.removeCallbacks(reconnectRunnable)
                     handler.post(reconnectRunnable)
                     updateConnectionUi(connected = true)
@@ -307,6 +308,7 @@ class MainActivity : AppCompatActivity() {
                     ovpnConnectStartedAt = SystemClock.elapsedRealtime()
                     wantsConnection = true
                     reconnectAttempts = 0
+                    markConnectedBefore()
                     handler.removeCallbacks(reconnectRunnable)
                     handler.post(reconnectRunnable)
                     updateConnectionUi(connected = false, connecting = true)
@@ -337,6 +339,7 @@ class MainActivity : AppCompatActivity() {
         when (level) {
             ConnectionStatus.LEVEL_CONNECTED -> {
                 if (!wantsConnection) return
+                markConnectedBefore()
                 updateConnectionUi(connected = true)
                 fetchPublicIp()
                 if (!statsRunning) {
@@ -481,6 +484,17 @@ class MainActivity : AppCompatActivity() {
     private fun isAutoConnectOn(): Boolean =
         getSharedPreferences("ali_vpn_autoconnect", Context.MODE_PRIVATE)
             .getBoolean("enabled", true)
+
+    /** True once a tunnel has come up successfully on this phone at least
+     *  once. Auto-connect at launch is only allowed after that proof. */
+    private fun hasConnectedBefore(): Boolean =
+        getSharedPreferences("ali_vpn_autoconnect", Context.MODE_PRIVATE)
+            .getBoolean("connected_before", false)
+
+    private fun markConnectedBefore() {
+        getSharedPreferences("ali_vpn_autoconnect", Context.MODE_PRIVATE).edit()
+            .putBoolean("connected_before", true).apply()
+    }
 
     private fun setAutoConnectOn(on: Boolean) {
         getSharedPreferences("ali_vpn_autoconnect", Context.MODE_PRIVATE).edit()

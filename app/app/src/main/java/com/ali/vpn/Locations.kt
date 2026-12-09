@@ -32,7 +32,7 @@ object Locations {
         VpnLocation("pl2", "Poland 2", "\uD83C\uDDF5\uD83C\uDDF1", "PL-FREE#17", "wg_pl2.conf"),
         VpnLocation("ro2", "Romania 2", "\uD83C\uDDF7\uD83C\uDDF4", "RO-FREE#28", "wg_ro2.conf"),
         VpnLocation("sg2", "Singapore 2", "\uD83C\uDDF8\uD83C\uDDEC", "SG-FREE#15", "wg_sg2.conf"),
-        VpnLocation("ch2", "Switzerland 2", "\uD83C\uDDE8\uD83C\uDDED", "CH-FREE#4", "wg_ch2.conf",
+        VpnLocation("ch2", "Switzerland 2", "\uD83C\uDDE8\uD83C\uDDED", "CH-FREE#4", "wg_ch2.conf"),
         VpnLocation("us3", "United States 3", "\uD83C\uDDFA\uD83C\uDDF8", "US-FREE#1", "wg_us3.conf"),
         VpnLocation("us4", "United States 4", "\uD83C\uDDFA\uD83C\uDDF8", "US-FREE#2", "wg_us4.conf"),
         VpnLocation("ca3", "Canada 3", "\uD83C\uDDE8\uD83C\uDDE6", "CA-FREE#31", "wg_ca3.conf"),
@@ -51,7 +51,7 @@ object Locations {
         VpnLocation("ro4", "Romania 4", "\uD83C\uDDF7\uD83C\uDDF4", "RO-FREE#1", "wg_ro4.conf"),
         VpnLocation("sg3", "Singapore 3", "\uD83C\uDDF8\uD83C\uDDEC", "SG-FREE#34", "wg_sg3.conf"),
         VpnLocation("sg4", "Singapore 4", "\uD83C\uDDF8\uD83C\uDDEC", "SG-FREE#4", "wg_sg4.conf"),
-        VpnLocation("ch3", "Switzerland 3", "\uD83C\uDDE8\uD83C\uDDED", "CH-FREE#8", "wg_ch3.conf"),,
+        VpnLocation("ch3", "Switzerland 3", "\uD83C\uDDE8\uD83C\uDDED", "CH-FREE#8", "wg_ch3.conf"),
         VpnLocation("ch4", "Switzerland 4", "\uD83C\uDDE8\uD83C\uDDED", "CH-FREE#1", "wg_ch4.conf")
     )
 

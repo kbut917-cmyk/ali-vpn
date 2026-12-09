@@ -66,11 +66,22 @@ open class OpenVpnController(context: Context) :
 
     /** True while connecting or connected (any state except not-connected). */
     open val isActive: Boolean
-        get() = VpnStatus.isVPNActive()
+        get() = try {
+            VpnStatus.isVPNActive()
+        } catch (e: Throwable) {
+            false
+        }
 
     init {
-        VpnStatus.addStateListener(this)
-        VpnStatus.addByteCountListener(this)
+        // Listener registration touches VpnStatus (whose static init loads
+        // native code). If that fails, the app must still open — WireGuard
+        // keeps working — so a failure here must never throw.
+        try {
+            VpnStatus.addStateListener(this)
+            VpnStatus.addByteCountListener(this)
+        } catch (e: Throwable) {
+            // OpenVPN state tracking unavailable; WireGuard path unaffected.
+        }
     }
 
     companion object {
@@ -91,8 +102,12 @@ open class OpenVpnController(context: Context) :
     }
 
     fun release() {
-        VpnStatus.removeStateListener(this)
-        VpnStatus.removeByteCountListener(this)
+        try {
+            VpnStatus.removeStateListener(this)
+            VpnStatus.removeByteCountListener(this)
+        } catch (e: Throwable) {
+            // Listeners were never registered or VpnStatus is unavailable.
+        }
     }
 
     override fun updateState(

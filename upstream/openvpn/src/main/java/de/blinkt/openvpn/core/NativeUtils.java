@@ -52,9 +52,19 @@ public class NativeUtils {
 
     static {
         if (!isRoboUnitTest()) {
-            System.loadLibrary("ovpnutil");
+            try {
+                System.loadLibrary("ovpnutil");
+            } catch (Throwable ignored) {
+                // ovpnutil missing: OpenVPN native calls will fail if used.
+            }
             if (!BuildConfig.FLAVOR.equals("skeleton")) {
-                System.loadLibrary("osslspeedtest");
+                try {
+                    System.loadLibrary("osslspeedtest");
+                } catch (Throwable ignored) {
+                    // Speed-test library is not bundled in Ali VPN (the
+                    // OpenSSL speed-test screen is unused), so its
+                    // absence must not kill the app at startup.
+                }
             }
         }
     }

@@ -142,6 +142,10 @@ class MainActivity : AppCompatActivity() {
         }
         setContentView(R.layout.activity_main)
 
+        // If the app closed last time, show WHY on screen right away,
+        // so the reason can be screenshotted instead of guessed.
+        showLastCrashIfAny()
+
         try {
             controller = VpnController(this)
         } catch (e: Throwable) {
@@ -192,21 +196,15 @@ class MainActivity : AppCompatActivity() {
         updateAutoConnectButton()
 
         findViewById<TextView>(R.id.versionLine).text =
-            getString(R.string.version_line, controller.backendVersion())
+            "Ali VPN v${appVersionCode()} • " +
+                getString(R.string.version_line, controller.backendVersion())
 
+        // Launch NEVER starts the tunnel by itself any more — no delayed
+        // auto-connect at all. The user taps CONNECT; that is the only
+        // way a tunnel starts. (Auto-connect still works when the user
+        // turns it on with the button.)
         updateConnectionUi(connected = false)
         updateServerListUi()
-
-        // Auto-connect ONLY if this phone has connected successfully
-        // before AND the VPN permission is already granted. A fresh
-        // install must NEVER start the tunnel by itself at launch:
-        // the user taps CONNECT first, proves the tunnel works on
-        // this phone, and only then does auto-connect arm itself.
-        if (isAutoConnectOn() && hasConnectedBefore()
-            && isAnyBackendConfigured() && !isAnyUp()
-            && VpnService.prepare(this) == null) {
-            handler.postDelayed({ autoConnectIfEnabled() }, 600)
-        }
     }
 
     override fun onResume() {
@@ -484,6 +482,43 @@ class MainActivity : AppCompatActivity() {
     private fun isAutoConnectOn(): Boolean =
         getSharedPreferences("ali_vpn_autoconnect", Context.MODE_PRIVATE)
             .getBoolean("enabled", true)
+
+    /** The APK's version code (v18, v19, …), shown on the main screen. */
+    private fun appVersionCode(): Long = try {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P)
+            packageManager.getPackageInfo(packageName, 0).longVersionCode
+        else
+            @Suppress("DEPRECATION")
+            packageManager.getPackageInfo(packageName, 0).versionCode.toLong()
+    } catch (_: Throwable) {
+        0L
+    }
+
+    /**
+     * If a previous run crashed, its stack trace was saved to
+     * ali-vpn-crash.log. Show the most recent one in a dialog so the
+     * exact reason is visible on screen instead of guessed.
+     */
+    private fun showLastCrashIfAny() {
+        try {
+            val log = File(getExternalFilesDir(null), "ali-vpn-crash.log")
+            if (!log.exists() || log.length() == 0L) return
+            val text = log.readText().takeLast(1200)
+            AlertDialog.Builder(this)
+                .setTitle("Why the app closed last time")
+                .setMessage(text)
+                .setPositiveButton("OK") { d, _ -> d.dismiss() }
+                .setNeutralButton("Clear log") { _, _ ->
+                    try {
+                        log.delete()
+                    } catch (_: Throwable) {
+                    }
+                }
+                .show()
+        } catch (_: Throwable) {
+            // Never let the diagnosis itself break the launch.
+        }
+    }
 
     /** True once a tunnel has come up successfully on this phone at least
      *  once. Auto-connect at launch is only allowed after that proof. */

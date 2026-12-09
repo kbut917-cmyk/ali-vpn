@@ -26,7 +26,7 @@ class VpnController(context: Context) {
             val t = tunnel ?: return false
             return try {
                 backend.getState(t) == Tunnel.State.UP
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
                 false
             }
         }
@@ -92,7 +92,7 @@ class VpnController(context: Context) {
         val t = tunnel ?: return
         try {
             backend.setState(t, Tunnel.State.DOWN, null)
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             // Already down; nothing to do.
         }
         tunnel = null
@@ -102,7 +102,7 @@ class VpnController(context: Context) {
         val t = tunnel ?: return null
         return try {
             backend.getStatistics(t)
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             null
         }
     }

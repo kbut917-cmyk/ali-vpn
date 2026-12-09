@@ -21,6 +21,7 @@ import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
+import android.util.Log
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -31,6 +32,7 @@ import de.blinkt.openvpn.core.ConnectionStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -127,6 +129,17 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Last-resort crash log: if anything still crashes, the stack
+        // trace is saved here so it can be read after the app closes.
+        val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            try {
+                val log = File(getExternalFilesDir(null), "ali-vpn-crash.log")
+                log.appendText("\n--- ${java.util.Date()} ---\n${Log.getStackTraceString(error)}\n")
+            } catch (_: Throwable) {
+            }
+            defaultHandler?.uncaughtException(thread, error)
+        }
         setContentView(R.layout.activity_main)
 
         try {
@@ -186,7 +199,12 @@ class MainActivity : AppCompatActivity() {
 
         // Auto-connect: if enabled and a location is set, connect to the same
         // static IP as soon as the app opens (also after a phone restart).
-        if (isAutoConnectOn() && isAnyBackendConfigured() && !isAnyUp()) {
+        // Only when the VPN permission is ALREADY granted: if permission is
+        // still needed, the system dialog must wait for the user to tap
+        // CONNECT — never pop it up unprompted right after launch, and never
+        // start the tunnel blindly before the user asked for it.
+        if (isAutoConnectOn() && isAnyBackendConfigured() && !isAnyUp()
+            && VpnService.prepare(this) == null) {
             handler.postDelayed({ autoConnectIfEnabled() }, 600)
         }
     }
@@ -248,9 +266,14 @@ class MainActivity : AppCompatActivity() {
                         handler.post(statsRunnable)
                     }
                 }
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
+                // Throwable, not just Exception: native tunnel errors are
+                // Errors, and one must never kill the app — show the reason
+                // on screen instead so it can be read and fixed.
                 withContext(Dispatchers.Main) {
                     updateConnectionUi(connected = false)
+                    findViewById<TextView>(R.id.ipLine).text =
+                        getString(R.string.connect_failed, e.message ?: "unknown")
                     if (!quiet) {
                         Toast.makeText(
                             this@MainActivity,
@@ -288,9 +311,14 @@ class MainActivity : AppCompatActivity() {
                     handler.post(reconnectRunnable)
                     updateConnectionUi(connected = false, connecting = true)
                 }
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
+                // Throwable, not just Exception: native tunnel errors are
+                // Errors, and one must never kill the app — show the reason
+                // on screen instead so it can be read and fixed.
                 withContext(Dispatchers.Main) {
                     updateConnectionUi(connected = false)
+                    findViewById<TextView>(R.id.ipLine).text =
+                        getString(R.string.connect_failed, e.message ?: "unknown")
                     if (!quiet) {
                         Toast.makeText(
                             this@MainActivity,
@@ -475,13 +503,18 @@ class MainActivity : AppCompatActivity() {
     /** Connects to the last selected location (same static IP) if auto-connect
      *  is on. Reuses the normal connect flow, including the VPN permission. */
     private fun autoConnectIfEnabled() {
-        if (!isAutoConnectOn() || isAnyUp()) return
-        if (!isAnyBackendConfigured()) return
-        val prepareIntent = VpnService.prepare(this)
-        if (prepareIntent != null) {
-            vpnPermissionLauncher.launch(prepareIntent)
-        } else {
-            startTunnel(quiet = true)
+        try {
+            if (!isAutoConnectOn() || isAnyUp()) return
+            if (!isAnyBackendConfigured()) return
+            val prepareIntent = VpnService.prepare(this)
+            if (prepareIntent != null) {
+                vpnPermissionLauncher.launch(prepareIntent)
+            } else {
+                startTunnel(quiet = true)
+            }
+        } catch (e: Throwable) {
+            // Auto-connect must never crash the app; the user can always
+            // tap CONNECT manually.
         }
     }
 
